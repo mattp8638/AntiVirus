@@ -6,7 +6,7 @@ name: Community catalogue
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["catalogue/**", ".github/workflows/catalogue.yml"]
+    paths: ["catalogue/**", "script-library/**", "cloud/fenrir_cloud/rmm_library.py", ".github/workflows/catalogue.yml"]
   schedule:
     - cron: "23 5 * * 1"   # weekly: catch apps removed from winget or Homebrew
 
@@ -28,6 +28,26 @@ jobs:
             $errors = $null; $tokens = $null
             [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors) { $bad++; "::error file=$($_.FullName)::$($errors[0].Message)" }
+          }
+          if ($bad) { exit 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Exported script library is up to date (script-library/, outside the build)
+        run: |
+          python -m pip install --quiet --require-hashes -r cloud/requirements-dev.lock
+          python script-library/export.py --check
+      - name: Exported scripts parse
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem script-library/windows -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null; $tokens = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors) { $bad++; "::error file=$($_.FullName)::$($errors[0].Message)" }
+          }
+          Get-ChildItem script-library/linux-macos -Recurse -Filter *.sh | ForEach-Object {
+            sh -n $_.FullName; if ($LASTEXITCODE -ne 0) { $bad++; "::error file=$($_.FullName)::does not parse" }
           }
           if ($bad) { exit 1 }
       - name: Package IDs exist in winget and Homebrew

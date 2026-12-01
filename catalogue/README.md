@@ -60,3 +60,7 @@ Commit the manifest with your change.
 - **CI** fails when the manifest doesn't match.
 - **The server** loads only files whose checksum matches, so a file edited on a server without review is ignored (with a warning in the log).
 - **Upgrades** add new apps and scripts but never change or remove ones already in a server's library.
+
+## Exported copies
+
+`script-library/` (outside the product build) holds a copy of every script in Fenrir's script library, one file per script, for use outside Fenrir. After adding or changing a script here, run `python3 script-library/export.py`; CI checks the copies are up to date.
