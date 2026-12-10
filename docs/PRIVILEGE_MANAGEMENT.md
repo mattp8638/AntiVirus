@@ -105,8 +105,11 @@ The device also sends these events to its timeline:
 
 ## Removing standing admin rights
 
-`removeLocalAdmins` (with `enabled`) removes user accounts from the local Administrators group every hour. These
-always stay:
+`removeLocalAdmins` (with `enabled`) removes user accounts from the local Administrators group every hour. It is
+off by default and no policy template turns it on: it only runs once someone turns it on in the dashboard policy.
+These always stay:
+* accounts listed in `keepLocalAdmins` (**Keep these local admins**: a user name, `DOMAIN\user`, `PC\user` or a SID,
+  one per line);
 * groups such as Domain Admins and Entra roles;
 * the built-in Administrator;
 * the account LAPS manages;

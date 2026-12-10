@@ -457,7 +457,10 @@ SCHEMA: tuple[Section, ...] = (
         (
             F("enabled", "bool", False, "Privilege management",
               "Turns on removing standing local admin rights. Admin access requests below work on their own."),
-            F("removeLocalAdmins", "bool", False, "Remove standing local admin rights"),
+            F("removeLocalAdmins", "bool", False, "Remove standing local admin rights",
+              "Checked every hour: user accounts not listed below are taken out of the local Administrators group."),
+            F("keepLocalAdmins", "list", [], "Keep these local admins",
+              "One per line: a user name (jo), DOMAIN\\user, PC\\user or a SID. These accounts are never removed."),
             F("elevationRequests", "enum", "off", "Admin access requests",
               "off: users cannot ask (allowances given from a device still work). approval: requests wait for a "
               "technician unless an auto-approve rule or allowance below matches. auto-approve: every request is "
@@ -669,6 +672,7 @@ AGENT_SUPPORT: dict[str, tuple[str, ...]] = {
     "firewall.isolationAllowlist": ('linux', 'macos'),
     "applicationControl.allowedPublishers": ('windows',),
     "privilege.removeLocalAdmins": ('windows',),
+    "privilege.keepLocalAdmins": ('windows',),
     "privilege.elevationRequests": ('windows',),
     "privilege.elevationMinutes": ('windows',),
     "privilege.autoApprovePublishers": ('windows',),
@@ -728,7 +732,7 @@ TEMPLATES: dict[str, dict[str, Any]] = {
                                       "parked", "proxies-vpn", "doh-bypass", "piracy"]},
         "deviceControl": {"usbStorage": "read-only", "encryptedUsbOnly": True, "bluetoothFileTransfer": "block"},
         "applicationControl": {"mode": "enforce-denylist", "blockUnknownReputation": True},
-        "privilege": {"enabled": True, "removeLocalAdmins": True},
+        "privilege": {"enabled": True, "removeLocalAdmins": False},
         "response": {"autoIsolateOnCritical": True, "autoOpenTicket": "medium"},
         "web": {"blockKnownScamDestinations": True},
     },
@@ -739,7 +743,7 @@ TEMPLATES: dict[str, dict[str, Any]] = {
         "deviceControl": {"usbStorage": "block", "bluetoothFileTransfer": "block", "opticalMedia": "block", "mtpDevices": "block"},
         "firewall": {"defaultOutbound": "block"},
         "experience": {"trayIcon": False, "notifications": "none", "allowUserScans": False},
-        "privilege": {"enabled": True, "removeLocalAdmins": True, "elevationRequests": "off"},
+        "privilege": {"enabled": True, "removeLocalAdmins": False, "elevationRequests": "off"},
     },
     "server": {
         "_label": "Server",

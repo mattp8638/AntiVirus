@@ -355,6 +355,16 @@ int main(int argc, char** argv) {
     CHECK(laps::PlanAdminRemoval(oddlyTyped, {}).empty());
     CHECK(ExtendedPolicy::Parse(R"({"privilege":{"removeLocalAdmins":true}})").removeLocalAdmins == false);  // needs enabled
     CHECK(ExtendedPolicy::Parse(R"({"privilege":{"enabled":true,"removeLocalAdmins":true}})").removeLocalAdmins);
+    {  // privilege.keepLocalAdmins from the dashboard policy protects named accounts from removal
+      const auto keepPolicy = ExtendedPolicy::Parse(
+          R"({"privilege":{"enabled":true,"removeLocalAdmins":true,"keepLocalAdmins":["alice","CONTOSO\\bob"]}})");
+      CHECK(keepPolicy.keepLocalAdmins.size() == 2);
+      auto keep = keepPolicy.keepLocalAdmins;
+      keep.push_back(L"FenrirBreakGlass");
+      const auto kept = laps::PlanAdminRemoval(members, keep);
+      CHECK(kept.size() == 1 && kept[0] == 5);  // only itadmin goes
+      CHECK(ExtendedPolicy::Parse(R"({"privilege":{"enabled":true}})").keepLocalAdmins.empty());
+    }
   }
   {  // Registry autostart diff
     std::map<std::wstring, std::wstring> before{{L"OneDrive", L"C:\\a.exe"}, {L"Old", L"x"}};

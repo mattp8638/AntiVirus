@@ -381,6 +381,7 @@ ExtendedPolicy ExtendedPolicy::Parse(const std::string& modulesJson) {
   policy.allowQuarantineRestore = BoolOr(root->Get("experience"), "allowQuarantineRestore", false);
   policy.breakGlassAllowed = BoolOr(root->Get("privilege"), "breakGlassAllowed", true);
   policy.removeLocalAdmins = BoolOr(root->Get("privilege"), "enabled", false) && BoolOr(root->Get("privilege"), "removeLocalAdmins", false);
+  policy.keepLocalAdmins = WideList(root->Get("privilege"), "keepLocalAdmins");
 
   if (const auto* exclusions = root->Get("edrExclusions"); exclusions != nullptr) {
     if (const auto* rules = exclusions->Get("rules"); rules != nullptr) {
