@@ -21,7 +21,9 @@ jobs:
           ! grep -E "mingw|Building CXX|go build" /tmp/demo-build.log
           files=$(docker run --rm --entrypoint sh fenrir-demo-check:ci -c 'find /app/cloud/downloads -type f | sort')
           echo "$files"
-          test "$files" = "$(printf '/app/cloud/downloads/README.txt\n/app/cloud/downloads/windows/README.txt')"
+          # Only the README placeholders: no agents, installers or backup agents.
+          test "$files" = "$(printf '%s\n' /app/cloud/downloads/README.txt /app/cloud/downloads/backup/README.txt \
+            /app/cloud/downloads/backup/windows/README.txt /app/cloud/downloads/windows/README.txt)"
           echo "PASS: the demo image contains no agents or installers"
   cloud-regressions:
     name: Cloud API and Phase 2 regressions (SQLite + PostgreSQL)
