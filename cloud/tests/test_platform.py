@@ -208,7 +208,7 @@ def test_lead_to_customer_to_invoice(client, admin):
     tenant = converted["tenant"]
     assert converted["contract"]["pricePerDevice"] == 20.0
     policy = client.get(f"/api/console/policies/{converted['policyId']}", headers=admin).json()
-    assert policy["effective"]["settings"]["privilege"]["removeLocalAdmins"] is True
+    assert policy["effective"]["settings"]["privilege"]["removeLocalAdmins"] is False  # only ever turned on by hand
     for i in range(3):
         enroll(client, admin, tenant, hostname=f"INITECH-{i}", serial=f"I{i}")
     ticket = client.post("/api/console/tickets", json={"accountTenantId": tenant["id"], "subject": "Printer", "priority": "P4"},

@@ -92,6 +92,7 @@ struct ExtendedPolicy {
   RansomwareSettings ransomware;
   bool bruteForceProtection{true};  // modules.firewall.bruteForceProtection
   bool removeLocalAdmins{false};      // privilege.enabled && privilege.removeLocalAdmins
+  std::vector<std::wstring> keepLocalAdmins;  // privilege.keepLocalAdmins: never removed by removeLocalAdmins
   bool tamperServiceLocked{true};     // tamper.enabled && tamper.protectServiceAndFiles
   bool tamperUninstallToken{true};    // tamper.enabled && tamper.uninstallRequiresToken
   bool tamperSelfDefenceHigh{true};   // tamper.enabled && tamper.selfDefenceSensitivity == "high"

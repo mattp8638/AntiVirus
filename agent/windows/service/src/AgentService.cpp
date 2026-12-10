@@ -2920,6 +2920,11 @@ std::vector<std::wstring> AgentService::LocalAdminKeepList(const std::wstring& p
       }
     }
   }
+  // Accounts the dashboard policy names in privilege.keepLocalAdmins stay administrators.
+  if (!policy_.modulesJson.empty()) {
+    const auto extended = ExtendedPolicy::Parse(policy_.modulesJson);
+    keep.insert(keep.end(), extended.keepLocalAdmins.begin(), extended.keepLocalAdmins.end());
+  }
   // The account LAPS manages stays an administrator.
   if (const auto root = policy_.modulesJson.empty() ? std::optional<json::Value>{} : json::Parse(policy_.modulesJson)) {
     if (const auto* privilege = root->Get("privilege")) {

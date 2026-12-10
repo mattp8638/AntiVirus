@@ -50,3 +50,14 @@ def test_android_template_is_moderate():
     assert set(t) == {"mobile", "android"}  # phones only: nothing for the desktop agents
     assert t["android"]["blockUnknownSources"] is True and t["mobile"]["suspendMalicious"] is True
     assert t["android"]["wipeAfterFailedAttempts"] == 0 and t["android"]["disableCamera"] is False
+
+
+def test_no_template_removes_local_admins():
+    """Removing standing admins only happens when someone turns it on in the dashboard."""
+    for name in ps.TEMPLATES:
+        assert ps.template_settings(name).get("privilege", {}).get("removeLocalAdmins", False) is False, name
+
+
+def test_keep_local_admins_is_a_windows_list():
+    ps.validate_partial({"privilege": {"keepLocalAdmins": ["jo", "CONTOSO\\bob", "S-1-5-21-1-2-3-1001"]}})
+    assert ps.AGENT_SUPPORT["privilege.keepLocalAdmins"] == ("windows",)
